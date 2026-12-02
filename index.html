@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Free SVG to PNG Converter - High-Res Client-Side Export</title>
+    <meta
+      name="description"
+      content="Convert SVG files to crisp transparent PNGs in your browser at 1x, 2x, or 4x scale. 100% client-side processing with zero uploads and instant preview."
+    />
+    <link rel="canonical" href="https://svg-to-png.example/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://svg-to-png.example/" />
+    <meta property="og:title" content="Free SVG to PNG Converter - High-Res Client-Side Export" />
+    <meta
+      property="og:description"
+      content="Convert SVG files to crisp transparent PNGs in your browser at 1x, 2x, or 4x scale. 100% client-side processing with zero uploads and instant preview."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "PixelShift Free SVG to PNG Converter",
+            "url": "https://svg-to-png.example/",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "All",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "description": "Convert SVG files to crisp transparent PNGs in your browser at 1x, 2x, or 4x scale with 100% client-side processing."
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Are my SVG files uploaded to any server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Everything runs 100% locally in your browser using native Canvas rendering, so proprietary logos and icons never leave your device."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I export a high-resolution PNG from SVG?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Select 2x or 4x in the Scale selector before downloading. Because SVG is vector-based, scaling up multiplies pixel dimensions cleanly without blur."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does this converter preserve transparent backgrounds?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Transparent mode keeps the full alpha channel intact by default, and you can switch to a solid white background whenever needed."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do I need an account or software install?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. The tool is free to use directly in any modern browser with zero signup, watermarks, or daily file limits."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="./">PixelShift</a>
+        <span class="badge">100% Client-Side</span>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <h1>Free SVG to PNG Converter</h1>
+        <p class="subtitle">
+          Convert SVG vectors to crisp PNG images locally in your browser with custom scale and background options. Zero server uploads.
+        </p>
+      </section>
+
+      <section class="converter-card" aria-label="SVG to PNG converter workspace">
+        <div class="input-mode-header">
+          <div class="input-tabs" role="tablist" aria-label="SVG input method">
+            <button
+              id="tabFileBtn"
+              type="button"
+              class="tab-btn is-active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="fileInputPanel"
+            >
+              Upload .svg File
+            </button>
+            <button
+              id="tabCodeBtn"
+              type="button"
+              class="tab-btn"
+              role="tab"
+              aria-selected="false"
+              aria-controls="codeInputPanel"
+            >
+              Paste SVG Code
+            </button>
+          </div>
+
+          <div class="sample-bar">
+            <span class="sample-hint">No SVG handy?</span>
+            <button id="sampleBtn" type="button" class="btn-sample">
+              Try Sample SVG
+            </button>
+          </div>
+        </div>
+
+        <div id="fileInputPanel" role="tabpanel" aria-labelledby="tabFileBtn">
+          <div
+            id="dropZone"
+            class="drop-zone"
+            role="button"
+            tabindex="0"
+            aria-label="Upload an SVG file by clicking or dragging it here"
+          >
+            <input
+              id="fileInput"
+              class="sr-only"
+              type="file"
+              accept=".svg,image/svg+xml"
+            />
+            <div class="drop-zone-content">
+              <p class="drop-title">Drop an SVG file here or click to browse</p>
+              <p class="drop-hint">Supports .svg vector files · Max 10 MB · Zero uploads</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="codeInputPanel" class="code-panel" role="tabpanel" aria-labelledby="tabCodeBtn" hidden>
+          <label class="sr-only" for="svgCodeInput">Paste raw SVG markup</label>
+          <textarea
+            id="svgCodeInput"
+            class="svg-code-textarea"
+            placeholder="<svg viewBox=&quot;0 0 120 120&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;>...</svg>"
+            spellcheck="false"
+          ></textarea>
+          <div class="code-actions">
+            <span class="drop-hint">Paste any &lt;svg&gt;...&lt;/svg&gt; snippet to render locally</span>
+            <button id="renderCodeBtn" type="button" class="btn btn-primary">
+              Render SVG Code
+            </button>
+          </div>
+        </div>
+
+        <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+
+        <div class="controls-grid">
+          <div class="control-group">
+            <label id="scaleGroupLabel">Output Scale</label>
+            <div class="scale-group" role="group" aria-labelledby="scaleGroupLabel">
+              <button type="button" class="scale-btn" data-scale="1" aria-pressed="false">1x</button>
+              <button type="button" class="scale-btn is-active" data-scale="2" aria-pressed="true">2x</button>
+              <button type="button" class="scale-btn" data-scale="4" aria-pressed="false">4x</button>
+            </div>
+            <p id="scaleNote" class="control-note">
+              Vector scale multiplier for sharp Retina-ready PNG exports.
+            </p>
+          </div>
+
+          <div class="control-group">
+            <label for="backgroundMode">Background</label>
+            <select id="backgroundMode">
+              <option value="transparent" selected>Transparent (Alpha Channel)</option>
+              <option value="white">Solid White (#FFFFFF)</option>
+              <option value="custom">Custom Hex Color</option>
+            </select>
+            <div id="customColorRow" class="custom-color-row" hidden>
+              <input
+                id="customColorPicker"
+                class="color-picker"
+                type="color"
+                value="#0f172a"
+                aria-label="Choose custom background color"
+              />
+              <input
+                id="customHexInput"
+                class="hex-input"
+                type="text"
+                value="#0F172A"
+                maxlength="7"
+                placeholder="#0F172A"
+                aria-label="Custom background hex color code"
+              />
+            </div>
+            <p class="control-note">
+              Keep transparent alpha or flatten onto any solid color.
+            </p>
+          </div>
+        </div>
+
+        <div id="workspacePanel" class="workspace-panel" hidden>
+          <div class="preview-grid">
+            <article class="preview-box">
+              <header class="preview-header">
+                <span class="preview-label">Original SVG</span>
+                <span id="originalMeta" class="preview-meta">—</span>
+              </header>
+              <div class="preview-frame">
+                <img id="originalPreview" alt="Original SVG vector preview" />
+              </div>
+            </article>
+
+            <article class="preview-box">
+              <header class="preview-header">
+                <span class="preview-label">Exported PNG</span>
+                <span id="convertedMeta" class="preview-meta">—</span>
+              </header>
+              <div class="preview-frame">
+                <img id="convertedPreview" alt="Exported PNG raster preview" />
+              </div>
+            </article>
+          </div>
+
+          <div class="actions-bar">
+            <div id="exportSummary" class="export-summary">Ready to export</div>
+            <div class="button-group">
+              <button id="resetBtn" type="button" class="btn btn-secondary">
+                Clear
+              </button>
+              <button id="downloadBtn" type="button" class="btn btn-primary" disabled>
+                Download PNG
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="features-section" aria-label="Key features">
+        <h2>Why Use PixelShift SVG Converter?</h2>
+        <div class="features-grid">
+          <article class="feature-card">
+            <h3>100% Client-Side Privacy</h3>
+            <p>
+              All SVG parsing and Canvas rasterization stay strictly inside your browser memory—no server uploads or tracking.
+            </p>
+          </article>
+          <article class="feature-card">
+            <h3>Crisp 1x / 2x / 4x Scaling</h3>
+            <p>
+              Export retina-ready PNGs at 1x, 2x, or 4x resolution without jagged edges.
+            </p>
+          </article>
+          <article class="feature-card">
+            <h3>Transparent or Solid Background</h3>
+            <p>
+              Keep alpha transparency intact for icons and logos, or apply a clean white background in one click.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="faq-section" aria-label="Frequently asked questions">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Are my SVG files uploaded to any server?</summary>
+            <p>
+              No. Everything runs 100% locally in your browser using native Canvas rendering, so proprietary logos and icons never leave your device.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>How do I export a high-resolution PNG from SVG?</summary>
+            <p>
+              Select 2x or 4x in the Scale selector before downloading. Because SVG is vector-based, scaling up multiplies pixel dimensions cleanly without blur.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>Does this converter preserve transparent backgrounds?</summary>
+            <p>
+              Yes. Transparent mode keeps the full alpha channel intact by default, and you can switch to a solid white background whenever needed.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>Do I need an account or software install?</summary>
+            <p>
+              No. The tool is free to use directly in any modern browser with zero signup, watermarks, or daily file limits.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>PixelShift · Client-Side SVG to PNG Converter</p>
+        <nav class="footer-links" aria-label="Legal and contact links">
+          <a href="./privacy.html">Privacy Policy</a>
+          <a href="./terms.html">Terms of Service</a>
+          <a href="mailto:support@pixelshift.example">support@pixelshift.example</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

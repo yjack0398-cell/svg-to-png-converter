@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://svg-to-png.example/sitemap.xml
