@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://svg-to-png.example/sitemap.xml
+Sitemap: https://svg-to-png-converter-ukhd.vercel.app/sitemap.xml
